@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /
+# Preview build. The live site is https://www.daylitecannabis.com/
