@@ -218,10 +218,10 @@ main:focus { outline: none; }
 .band--night .arc__tip, .mega .arc__tip { background: var(--sun); color: var(--night); }
 
 /* ------------------------------------------------------------------ hero: First Light on 73 */
-html { --panel-bg: rgba(255, 252, 235, .58); --sky: linear-gradient(180deg, #4C8CC9 0%, #7DB0DC 36%, #BCD9EA 68%, #E7EFE2 100%); --hero-ink: var(--night); --hero-sub: #26301C; --shade: rgba(236, 243, 236, .62); --night-op: 0; --day-filter: none; --cloud-op: .95; --cloud-filter: none; --stars: 0; --glow: 0; --cars: 0; --sun-top: 8.6%; --sun-c: var(--sun); --rise: 280%; }
+html { --panel-bg: rgba(255, 252, 235, .58); --sky: linear-gradient(180deg, #4C8CC9 0%, #7DB0DC 36%, #BCD9EA 68%, #E7EFE2 100%); --hero-ink: var(--night); --hero-sub: #26301C; --shade: rgba(236, 243, 236, .62); --night-op: 0; --day-filter: none; --cloud-op: .95; --cloud-filter: none; --stars: 0; --glow: 0; --sun-top: 8.6%; --sun-c: var(--sun); --rise: 280%; }
 html[data-phase="dawn"] { --sky: linear-gradient(180deg, #6A90B6 0%, #A8BBC6 28%, #E9D6A6 56%, #F4C46C 79%, #F0A43C 100%); --shade: rgba(250, 240, 214, .6); --day-filter: sepia(.16) saturate(1.08) brightness(1.03); --cloud-filter: sepia(.4) saturate(1.35) hue-rotate(-12deg); --sun-top: 10.5%; --rise: 250%; }
-html[data-phase="dusk"] { --panel-bg: rgba(24, 22, 30, .34); --sky: linear-gradient(180deg, #1F2746 0%, #46395E 24%, #96506A 48%, #DB7444 70%, #F2AC58 100%); --hero-ink: var(--cream); --hero-sub: #F3E9CB; --shade: rgba(18, 18, 36, .46); --night-op: .45; --day-filter: sepia(.3) saturate(1.15) brightness(.78) hue-rotate(-8deg); --cloud-op: .78; --cloud-filter: sepia(.55) saturate(1.7) hue-rotate(-28deg) brightness(.95); --glow: .55; --cars: .65; --stars: .12; --sun-top: 14.2%; --sun-c: #F4922C; --rise: 210%; }
-html[data-phase="night"] { --panel-bg: rgba(8, 11, 16, .36); --sky: linear-gradient(180deg, #04070C 0%, #0A111D 40%, #131E2C 72%, #202C2A 100%); --hero-ink: var(--cream); --hero-sub: #E6DDBF; --shade: rgba(4, 7, 12, .44); --night-op: 1; --cloud-op: .14; --cloud-filter: brightness(.5) saturate(.5); --stars: 1; --glow: 1; --cars: 1; }
+html[data-phase="dusk"] { --panel-bg: rgba(24, 22, 30, .34); --sky: linear-gradient(180deg, #1F2746 0%, #46395E 24%, #96506A 48%, #DB7444 70%, #F2AC58 100%); --hero-ink: var(--cream); --hero-sub: #F3E9CB; --shade: rgba(18, 18, 36, .46); --night-op: .45; --day-filter: sepia(.3) saturate(1.15) brightness(.78) hue-rotate(-8deg); --cloud-op: .78; --cloud-filter: sepia(.55) saturate(1.7) hue-rotate(-28deg) brightness(.95); --glow: .55; --stars: .12; --sun-top: 14.2%; --sun-c: #F4922C; --rise: 210%; }
+html[data-phase="night"] { --panel-bg: rgba(8, 11, 16, .36); --sky: linear-gradient(180deg, #04070C 0%, #0A111D 40%, #131E2C 72%, #202C2A 100%); --hero-ink: var(--cream); --hero-sub: #E6DDBF; --shade: rgba(4, 7, 12, .44); --night-op: 1; --cloud-op: .14; --cloud-filter: brightness(.5) saturate(.5); --stars: 1; --glow: 1; }
 
 .hero { position: relative; overflow: hidden; isolation: isolate; height: max(600px, calc(100svh - var(--hdr-h) - 38px)); max-height: 1180px; container-type: size; background: var(--night); color: var(--hero-ink); }
 .hero__sky { position: absolute; inset: 0; z-index: 0; background: var(--sky); }
@@ -259,12 +259,9 @@ html:not([data-phase="night"]):not([data-phase="dusk"]) .hero__img--night, html[
 .cloud[hidden] { display: none; }
 .cloud.is-wait { opacity: 0; }
 .hero__glow { position: absolute; pointer-events: none; opacity: var(--glow); mix-blend-mode: screen; transition: opacity 1.5s; }
-.hero__glow--face { inset: 0; clip-path: polygon(9.4% 6.6%, 28.9% 19.4%, 28.7% 41.4%, 9.6% 33.4%); mix-blend-mode: overlay; background: linear-gradient(165deg, rgba(255, 250, 225, .95), rgba(255, 238, 170, .8)); }
-.hero__glow--sign { left: 3%; top: -2%; width: 32%; height: 50%; background: radial-gradient(closest-side, rgba(255, 238, 176, .5), rgba(242, 193, 28, .16) 58%, transparent); animation: breathe 7s ease-in-out infinite; }
-.hero__glow--win { left: 45.5%; top: 53%; width: 17%; height: 16%; background: radial-gradient(closest-side, rgba(255, 214, 124, .55), transparent); }
-.hero__cars { position: absolute; left: 0; right: 0; top: 86%; height: 7%; overflow: hidden; opacity: var(--cars); }
-.car { position: absolute; top: 18%; left: -10%; width: 6%; height: 46%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 251, 224, .95), rgba(255, 222, 146, .35) 55%, transparent); animation: car-a 12s linear infinite; }
-.car--b { top: 58%; width: 4%; height: 30%; background: radial-gradient(closest-side, rgba(255, 92, 60, .85), rgba(255, 60, 40, .2) 60%, transparent); animation: car-b 16s linear infinite 5s; }
+/* the pylon face and the windows are lit in the night photo itself (tools/night-relight.py); this is only the haze
+   around the lit face, centred on it (face centre 21.5% 24.6% of the stage) */
+.hero__glow--sign { left: 6%; top: -1.5%; width: 31%; height: 52%; background: radial-gradient(closest-side, rgba(176, 236, 170, .20), rgba(120, 200, 120, .07) 55%, transparent); }
 .hero__shade { position: absolute; z-index: 2; inset: 0; pointer-events: none; background: radial-gradient(58% 62% at 80% 24%, var(--shade), transparent 72%); }
 .hero__in { position: relative; z-index: 4; height: 100%; display: flex; align-items: flex-start; justify-content: flex-end; padding-top: clamp(26px, 6.5cqh, 78px); }
 .hero__copy { width: min(580px, 47%); }
@@ -856,8 +853,6 @@ a.ccard:hover { transform: translateY(-4px); }
 @keyframes sunrise { from { transform: translateY(var(--rise)); } to { transform: none; } }
 @keyframes drift-a { to { transform: translateX(28%); } }
 @keyframes drift-b { to { transform: translateX(36%); } }
-@keyframes car-a { from { left: -10%; } to { left: 110%; } }
-@keyframes car-b { from { left: 110%; } to { left: -10%; } }
 @keyframes breathe { 0%, 100% { opacity: calc(var(--glow, 1) * .85); } 50% { opacity: var(--glow, 1); } }
 @keyframes twinkle { from { opacity: calc(var(--stars, 1) * .7); } to { opacity: var(--stars, 1); } }
 @keyframes ticker { to { transform: translateX(-50%); } }
@@ -876,7 +871,6 @@ a.ccard:hover { transform: translateY(-4px); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .001ms !important; }
   .hero__layer, .room__ph, .chapter__ph, .mural__track { transform: none !important; }
-  .car { display: none; }
   .ticker__track, .logos__marquee { animation: none !important; flex-wrap: wrap; width: auto; }
   .ticker ul + ul, .logos__track + .logos__track { display: none; }
   .logos__track { flex-wrap: wrap; justify-content: center; row-gap: 26px; }
