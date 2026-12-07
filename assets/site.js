@@ -211,6 +211,15 @@
     var stacked = W.matchMedia('(max-width: 47.5rem)'); // the CSS breakpoint where the hero stacks
     setInterval(function () { var p = phaseNow(); if (H.getAttribute('data-phase') !== p) H.setAttribute('data-phase', p); }, 60000);
     setTimeout(function () { store.set('sessionStorage', 'dl-sun', '1'); }, 3200);
+    var clouds = $$('.cloud[hidden]', h);
+    function wakeClouds() { // shown after the page has loaded; each fades in once its file arrives
+      clouds.forEach(function (c) {
+        function inn() { c.classList.remove('is-wait'); }
+        if (c.complete && c.naturalWidth) inn(); else c.addEventListener('load', inn, { once: true });
+        c.hidden = false;
+      });
+    }
+    if (clouds.length) { if (D.readyState === 'complete') setTimeout(wakeClouds, 150); else W.addEventListener('load', function () { setTimeout(wakeClouds, 150); }, { once: true }); }
     if (RM) return;
     var inView = true, mx = 0, my = 0, tx = 0, ty = 0, raf = 0;
     if ('IntersectionObserver' in W) new IntersectionObserver(function (en) { inView = en[0].isIntersecting; }).observe(h);

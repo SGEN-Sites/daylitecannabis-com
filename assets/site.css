@@ -253,6 +253,11 @@ html[data-phase="night"] .hero__moon { display: block; position: absolute; left:
 .hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero__img--day { filter: var(--day-filter); }
 .hero__img--night { opacity: var(--night-op); transition: opacity 1.4s; }
+/* only the storefront photo the phase shows is in layout, so only it loads: night is invisible by day and at dawn
+   (--night-op 0) and covers the day photo completely at night (--night-op 1); dusk blends both */
+html:not([data-phase="night"]):not([data-phase="dusk"]) .hero__img--night, html[data-phase="night"] .hero__img--day { display: none; }
+.cloud[hidden] { display: none; }
+.cloud.is-wait { opacity: 0; }
 .hero__glow { position: absolute; pointer-events: none; opacity: var(--glow); mix-blend-mode: screen; transition: opacity 1.5s; }
 .hero__glow--face { inset: 0; clip-path: polygon(9.4% 6.6%, 28.9% 19.4%, 28.7% 41.4%, 9.6% 33.4%); mix-blend-mode: overlay; background: linear-gradient(165deg, rgba(255, 250, 225, .95), rgba(255, 238, 170, .8)); }
 .hero__glow--sign { left: 3%; top: -2%; width: 32%; height: 50%; background: radial-gradient(closest-side, rgba(255, 238, 176, .5), rgba(242, 193, 28, .16) 58%, transparent); animation: breathe 7s ease-in-out infinite; }
