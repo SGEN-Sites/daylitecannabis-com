@@ -1,6 +1,7 @@
 /* Daylite Cannabis - site.js. No dependencies. Age gate, live open/closed status and hours arcs (Mount Laurel time),
    header mega menus and drawer, sticky pickup bar, the First Light hero (phase, parallax, sun), card tilt, scroll
-   reveals and the scroll-linked scenes. Everything degrades to a still, readable page. */
+   reveals, the scroll-linked scenes and the Inside-the-shop look-around viewer. Everything degrades to a still,
+   readable page. */
 (function () {
   'use strict';
   var D = document, H = D.documentElement, W = window;
@@ -267,6 +268,81 @@
     run();
   }
 
+  /* ---------------------------------------------------------------- inside the shop: look around (home) */
+  // One big viewer. A mouse looks around by moving over it, a finger by dragging sideways; a warm light follows the
+  // pointer; scrolling the section into view walks you in (slow zoom). The room lenses open the next room like an iris
+  // from the lens that was pressed; the arrow keys move between lenses. Reduced motion: a still photo, instant swaps.
+  function look(root) {
+    var stage = $('[data-look-stage]', root), views = $$('[data-look-view]', stage), btns = $$('[data-look-go]', root);
+    var lbl = $('[data-look-label]', root), num = $('[data-look-num]', root);
+    if (!stage || !views.length) return;
+    var cur = 0, clear = 0;
+    function show(i, ox, oy) {
+      if (i === cur) return;
+      var prev = views[cur], next = views[i];
+      cur = i;
+      btns.forEach(function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+      views.forEach(function (v, k) { if (k === i) v.removeAttribute('aria-hidden'); else v.setAttribute('aria-hidden', 'true'); });
+      lbl.textContent = $('.look__rlbl', btns[i]).textContent; num.textContent = '0' + (i + 1);
+      views.forEach(function (v) { if (v !== prev && v !== next) v.classList.remove('is-on', 'is-in'); });
+      clearTimeout(clear);
+      if (RM) { prev.classList.remove('is-on', 'is-in'); next.classList.add('is-on'); return; }
+      next.style.setProperty('--ox', ox.toFixed(1) + '%'); next.style.setProperty('--oy', oy.toFixed(1) + '%');
+      prev.classList.remove('is-in'); next.classList.remove('is-in');
+      void next.offsetWidth; // restart the iris
+      next.classList.add('is-on', 'is-in');
+      clear = setTimeout(function () { views.forEach(function (v, k) { if (k !== cur) v.classList.remove('is-on'); }); next.classList.remove('is-in'); }, 1000);
+    }
+    btns.forEach(function (b, i) {
+      b.addEventListener('click', function () {
+        var s = stage.getBoundingClientRect(), r = b.getBoundingClientRect();
+        show(i, clamp((r.left + r.width / 2 - s.left) / s.width * 100, 0, 100), clamp((r.top + r.height / 2 - s.top) / s.height * 100, 0, 100));
+      });
+      b.addEventListener('keydown', function (e) {
+        var to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
+        if (to === null) return;
+        e.preventDefault(); to = (to + btns.length) % btns.length; btns[to].focus(); btns[to].click();
+      });
+    });
+    if (RM) return; // still photo, instant room swaps
+
+    var MAX = 6, tx = 0, ty = 0, x = 0, y = 0, gx = 70, gy = 30, tgx = 70, tgy = 30, raf = 0, drag = null;
+    function loop() {
+      raf = 0;
+      x += (tx - x) * 0.09; y += (ty - y) * 0.09; gx += (tgx - gx) * 0.14; gy += (tgy - gy) * 0.14;
+      stage.style.setProperty('--px', x.toFixed(2)); stage.style.setProperty('--py', y.toFixed(2));
+      stage.style.setProperty('--gx', gx.toFixed(1) + '%'); stage.style.setProperty('--gy', gy.toFixed(1) + '%');
+      if (Math.abs(tx - x) > 0.02 || Math.abs(ty - y) > 0.02 || Math.abs(tgx - gx) > 0.1 || Math.abs(tgy - gy) > 0.1) raf = W.requestAnimationFrame(loop);
+    }
+    function kick() { if (!raf) raf = W.requestAnimationFrame(loop); }
+    stage.addEventListener('pointerdown', function (e) {
+      stage.classList.add('is-touched');
+      if (e.pointerType !== 'mouse') drag = { cx: e.clientX, x: tx };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      var r = stage.getBoundingClientRect(), nx = clamp((e.clientX - r.left) / r.width, 0, 1), ny = clamp((e.clientY - r.top) / r.height, 0, 1);
+      tgx = nx * 100; tgy = ny * 100;
+      if (e.pointerType === 'mouse') { tx = (0.5 - nx) * 2 * MAX; ty = (0.5 - ny) * 2 * MAX; stage.classList.add('is-touched'); }
+      else if (drag) tx = clamp(drag.x + (e.clientX - drag.cx) / r.width * 3 * MAX, -MAX, MAX); // drag right to see more of the left
+      kick();
+    });
+    function endDrag() { drag = null; }
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+    stage.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { tx = 0; ty = 0; tgx = 70; tgy = 30; kick(); } });
+    // scrolling the section into view walks you in: the photo eases from 1.14 to 1.24
+    var zt = false;
+    function zoom() {
+      zt = false;
+      var r = root.getBoundingClientRect(), vh = W.innerHeight, p = clamp((vh - r.top) / (vh + r.height), 0, 1);
+      stage.style.setProperty('--z', (1.14 + 0.1 * clamp((p - 0.15) / 0.5, 0, 1)).toFixed(3));
+    }
+    function onScroll() { if (!zt) { zt = true; W.requestAnimationFrame(zoom); } }
+    W.addEventListener('scroll', onScroll, { passive: true });
+    W.addEventListener('resize', onScroll);
+    zoom();
+  }
+
   /* ---------------------------------------------------------------- product-card tilt */
   function tilt() {
     if (!FINE || RM) return;
@@ -308,6 +384,7 @@
     pickbar();
     hero();
     scenes();
+    $$('[data-look]').forEach(look);
     tilt();
     reveals();
   }
