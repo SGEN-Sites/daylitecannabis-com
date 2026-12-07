@@ -287,6 +287,7 @@ html[data-phase="dusk"] .hero__status, html[data-phase="night"] .hero__status { 
   .hero__sky { bottom: auto; height: var(--scene-h); }
   .hero__stars { inset: 0; }
   .hero__stage { top: calc(var(--scene-h) - 140cqw); left: -27cqw; width: 210cqw; translate: none; }
+  .hero__img { inset: 0 auto 0 8.857%; width: 55.619%; } /* the phone crop (<key>-m) sits exactly where it sits in the full photo */
   .hero::after { content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: calc(var(--scene-h) - 70px); height: 72px; background: linear-gradient(rgba(31, 37, 20, 0), var(--night)); pointer-events: none; }
   .hero__shade, .hero__down { display: none; }
   .hero__in { display: block; height: auto; padding: 4px 0 40px; background: var(--night); }
