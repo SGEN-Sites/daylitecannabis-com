@@ -283,7 +283,7 @@
   /* ---------------------------------------------------------------- reveals + the tile sun-sweep */
   function reveals() {
     if (!('IntersectionObserver' in W)) return;
-    var sel = '.sechead, .tile, .pcard, .step, .callout, .quote, .bcard, .person, .chapter__copy, .chapter__ph, .feature, .ccard, .learn, .disc__row, .storylinks li, .gallery3 figure, .tease__ph, .visit__side, .deals__card';
+    var sel = '.sechead, .tile, .pcard, .step, .callout, .quote, .bcard, .person, .chapter__copy, .chapter__ph, .feature, .ccard, .learn, .disc__row, .storylinks li, .gallery3 figure, .tease__ph, .visit__side, .tkt';
     var els = $$(sel).filter(function (el) { return !el.closest('.hero, .mega, .drawer, .gate, .pickbar'); });
     var groups = new Map();
     els.forEach(function (el) {
