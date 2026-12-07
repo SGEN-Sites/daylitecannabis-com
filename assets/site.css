@@ -87,6 +87,14 @@ main:focus { outline: none; }
 .btn--lg { min-height: 56px; padding: 0 1.8em; font-size: 1.02rem; }
 .btn--block { width: 100%; }
 .btnrow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 24px 0 0; }
+/* CTA rows use the room they are given (owner feedback 2026-12-07). Buttons that share a box (the hero panel, a card)
+   grow to fill it at every width; on phones every CTA row fills the line. A button never shrinks below its label
+   (nowrap sets its flex minimum), so a row that cannot fit wraps and each button then fills its own line. */
+.hero__panel .btnrow > .btn, .card .btnrow:has(> .btn + .btn) > .btn { flex: 1 1 0; }
+@media (max-width: 47.5rem) {
+  .btnrow > .btn, .ftr__cta-btns > .btn { flex: 1 1 0; }
+  .btnrow > :not(.btn) { flex-basis: 100%; } /* a text link in a CTA row takes its own line under the buttons */
+}
 .textlink { font-weight: 700; color: var(--wall); text-decoration: underline; text-decoration-color: var(--sun); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .textlink:hover { color: var(--night); text-decoration-color: var(--night); }
 .textlink--light { color: var(--sun); text-decoration-color: rgba(242, 193, 28, .5); }
@@ -268,13 +276,22 @@ html:not([data-phase="night"]):not([data-phase="dusk"]) .hero__img--night, html[
 .hero__eyebrow { text-wrap: balance; color: var(--hero-ink); font-size: clamp(.95rem, .85rem + .3vw, 1.1rem); }
 .hero__title { margin: 0 0 .22em; font-size: clamp(3.2rem, 1.6rem + 5.2vw, 7rem); color: var(--hero-ink); }
 .hero__lead { margin: 0; max-width: 29em; font-size: clamp(1.02rem, .92rem + .38vw, 1.26rem); font-weight: 500; color: var(--hero-sub); }
-.hero__panel { margin-top: 22px; padding: 20px 22px 22px; border-radius: 26px; background: var(--panel-bg); border: 1px solid var(--edge); -webkit-backdrop-filter: blur(14px) saturate(1.25); backdrop-filter: blur(14px) saturate(1.25); box-shadow: 0 24px 50px -30px rgba(20, 24, 12, .55), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.hero__panel { container: hero-panel / inline-size; margin-top: 22px; padding: 20px 22px 22px; border-radius: 26px; background: var(--panel-bg); border: 1px solid var(--edge); -webkit-backdrop-filter: blur(14px) saturate(1.25); backdrop-filter: blur(14px) saturate(1.25); box-shadow: 0 24px 50px -30px rgba(20, 24, 12, .55), inset 0 1px 0 rgba(255, 255, 255, .35); }
 .hero .btnrow { margin-top: 18px; }
 .hero .btn--glass { color: var(--hero-ink); background: color-mix(in srgb, var(--cream) 22%, transparent); }
 html[data-phase="dusk"] .hero .btn--glass, html[data-phase="night"] .hero .btn--glass { background: rgba(246, 240, 211, .12); }
-.hero__status { display: inline-flex; align-items: center; gap: 9px; margin-top: 16px; padding: 8px 14px; border-radius: 999px; color: var(--hero-ink); background: rgba(31, 37, 20, .07); font-size: .86rem; font-weight: 600; text-decoration: none; }
+.hero__status { display: flex; justify-content: center; align-items: center; gap: 9px; margin-top: 16px; padding: 8px 14px; border-radius: 999px; color: var(--hero-ink); background: rgba(31, 37, 20, .07); font-size: .86rem; font-weight: 600; text-decoration: none; }
 html[data-phase="dusk"] .hero__status, html[data-phase="night"] .hero__status { background: rgba(246, 240, 211, .08); color: var(--cream); }
 .hero__status-sep { opacity: .5; }
+/* a panel too narrow for the status on one line puts the address on its own centred line (no stray separator). The
+   status runs as centred text with the dot inline before its first word, so a wrap never leaves the dot alone or
+   stranded at the edge (flex left it alone on the first line; a grid left it at the far left) */
+@container hero-panel (max-width: 26.5rem) {
+  .hero__status { display: block; padding: 9px 12px; line-height: 1.45; text-align: center; text-wrap: balance; }
+  .hero__status .status__dot { display: inline-block; margin-right: 9px; vertical-align: .05em; }
+  .hero__status-sep { display: none; }
+  .hero__status-addr { display: block; }
+}
 .hero__credit { position: absolute; z-index: 4; left: var(--gutter); bottom: 14px; margin: 0; max-width: 40ch; padding: 5px 10px; border-radius: 8px; background: rgba(20, 24, 12, .5); color: #EDE6CA; font-size: .68rem; line-height: 1.35; }
 .hero__down { position: absolute; z-index: 4; left: 50%; bottom: 18px; display: grid; place-items: center; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; background: rgba(31, 37, 20, .55); color: var(--cream); border: 1px solid var(--edge); animation: nudge 2.6s ease-in-out infinite; }
 .hero__down svg { width: 22px; height: 22px; }
@@ -429,9 +446,12 @@ html[data-phase="dusk"] .hero__status, html[data-phase="night"] .hero__status { 
 .callout .arc { margin: 0; width: 220px; }
 
 /* ------------------------------------------------------------------ Savings Club sunrise */
-.sunrise { overflow: hidden; background: linear-gradient(180deg, #0F1307 0%, var(--night) 40%, #3A3216 100%); }
+/* the sun rises in its own clear strip under the content, so nothing is ever drawn over its glow (owner feedback
+   2026-12-07: the fine print, the outline button and "How the club works" were unreadable over it). Risen, the glow
+   reaches about 0.52 x --sun-d above the section's bottom edge; tools/contrast-sweep.cjs checks every line over it */
+.sunrise { --sun-d: clamp(20rem, 40vw, 28.75rem); overflow: hidden; background: linear-gradient(180deg, #0F1307 0%, var(--night) 40%, #3A3216 100%); padding-bottom: max(var(--band-y), calc(var(--sun-d) * .5)); }
 .sunrise__sky { position: absolute; inset: 0; pointer-events: none; }
-.sunrise__sun { position: absolute; left: 50%; bottom: -230px; width: 28.75rem; height: 460px; margin-left: -230px; border-radius: 50%; background: radial-gradient(circle, #FFE58A 0%, var(--sun) 32%, rgba(242, 193, 28, .35) 52%, rgba(242, 193, 28, 0) 70%); transform: translateY(calc((1 - var(--rise-p, 0)) * 240px)) scale(calc(.8 + var(--rise-p, 0) * .25)); opacity: calc(.45 + var(--rise-p, 0) * .55); }
+.sunrise__sun { position: absolute; left: 50%; bottom: calc(var(--sun-d) / -2); width: var(--sun-d); height: var(--sun-d); margin-left: calc(var(--sun-d) / -2); border-radius: 50%; background: radial-gradient(circle, #FFE58A 0%, var(--sun) 32%, rgba(242, 193, 28, .35) 52%, rgba(242, 193, 28, 0) 70%); transform: translateY(calc((1 - var(--rise-p, 0)) * 240px)) scale(calc(.8 + var(--rise-p, 0) * .25)); opacity: calc(.45 + var(--rise-p, 0) * .55); }
 .sunrise__in { position: relative; }
 .sunrise .sechead { max-width: 51.25rem; }
 .sunrise strong { color: var(--sun); }
@@ -802,8 +822,9 @@ a.ccard:hover { transform: translateY(-4px); }
 .ftr__grid { display: grid; gap: 36px; }
 @media (min-width: 45rem) { .ftr__grid { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 70rem) { .ftr__grid { grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); gap: 40px; } }
-.ftr a { color: #EDE6CA; text-decoration: none; }
-.ftr a:hover { color: var(--sun); }
+/* buttons keep their own colours: ".ftr a" used to repaint the footer's yellow "Shop the menu" cream on yellow */
+.ftr a:not(.btn) { color: #EDE6CA; text-decoration: none; }
+.ftr a:not(.btn):hover { color: var(--sun); }
 .ftr__logo { width: 190px; margin-bottom: 20px; }
 .ftr__addr { font-weight: 600; }
 .ftr__contact { display: grid; gap: 8px; }
