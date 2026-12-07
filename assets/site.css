@@ -488,6 +488,11 @@ html[data-phase="dusk"] .hero__status, html[data-phase="night"] .hero__status { 
 .mural::after { content: ""; position: absolute; inset: auto 0 0 0; height: 45%; background: linear-gradient(rgba(31, 37, 20, 0), rgba(31, 37, 20, .78)); pointer-events: none; }
 .mural__cap { position: absolute; z-index: 1; left: 0; right: 0; bottom: 18px; color: var(--cream); font-size: .86rem; }
 .mural__cap .hand { color: var(--sun); margin-right: 8px; }
+/* on a short mural the caption wraps into the thin top of the fade, over the bright sun art (2.8:1 at 360, the sun-yellow
+   label 3.4-3.7:1 up to 768; found 2026-12-07): a taller fade that is fully dark behind both caption lines */
+@media (max-width: 64rem) {
+  .mural::after { height: max(45%, 150px); background: linear-gradient(rgba(31, 37, 20, 0), rgba(31, 37, 20, .9) 55%); }
+}
 
 /* story teaser */
 .tease__grid { display: grid; gap: 40px; align-items: center; }
